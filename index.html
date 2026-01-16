@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MTS 103 - Engineering Mathematics CBT</title>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js";
+      script.async = true;
+      document.head.appendChild(script);
+    });
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a7bb7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0e7ff;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.98);
+      color: #1e3c72;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      padding: 30px;
+      width: 95%;
+      max-width: 800px;
+      text-align: center;
+      position: relative;
+      min-height: 700px;
+    }
+
+    h1 { color: #1e3c72; font-size: 2.4rem; margin-bottom: 10px; }
+    .subtitle { color: #2a5298; font-size: 1.1rem; margin-bottom: 20px; }
+
+    .progress-bar {
+      height: 8px;
+      background: #e0e7ff;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    .progress-fill { height: 100%; background: #4a7bb7; width: 0%; transition: width 0.4s; }
+
+    .footer {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      color: #5f7a8c;
+    }
+    .footer strong { color: #1e3c72; }
+
+    #start-screen input {
+      width: 100%;
+      max-width: 500px;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: 2px solid #4a7bb7;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    #start-screen input:focus { border-color: #1e3c72; outline: none; }
+
+    .btn {
+      background: #1e3c72;
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 1.2rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 10px;
+    }
+    .btn:hover { background: #142850; transform: translateY(-2px); }
+
+    .timer {
+      font-size: 2.6rem;
+      font-weight: bold;
+      padding: 10px 30px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 10px 0;
+      background: #fff5f5;
+      color: #c0392b;
+    }
+    .timer.yellow { background: #fff9c4; color: #f39c12; }
+    .timer.red { background: #ffebee; color: #c0392b; animation: blink 1s infinite alternate; }
+    @keyframes blink { from { opacity: 1; } to { opacity: 0.7; } }
+
+    .question-num { font-size: 1.4rem; font-weight: 600; color: #1e3c72; margin: 10px 0; }
+
+    .question { font-size: 1.35rem; line-height: 1.55; margin: 20px 0; color: #1e3c72; }
+
+    .options { display: flex; flex-direction: column; gap: 14px; margin: 25px 0; }
+    .option {
+      background: #f0f5ff;
+      border: 2px solid #c2d9ff;
+      padding: 18px 22px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: all 0.25s;
+    }
+    .option:hover { background: #e0edff; border-color: #4a7bb7; }
+    .option.selected { background: #1e3c72; color: white; border-color: #142850; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin: 20px 0; }
+
+    #result { display: none; }
+    .score { font-size: 3.8rem; font-weight: 700; margin: 25px 0; }
+    .good { color: #27ae60; }
+    .average { color: #f39c12; }
+    .poor { color: #e74c3c; }
+
+    .result-actions button { margin: 15px; }
+
+    #corrections { display: none; margin-top: 30px; text-align: left; max-height: 500px; overflow-y: auto; padding: 20px; background: #f8fbff; border-radius: 16px; }
+    .corr-question { margin: 25px 0; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+    .corr-question strong { color: #1e3c72; }
+    .corr-option.correct { background: #d5f5e3; border-color: #27ae60; font-weight: bold; }
+    .corr-option.wrong { background: #fadbd8; border-color: #e74c3c; font-weight: bold; }
+    .corr-option.unanswered { opacity: 0.6; border-style: dashed; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="start-screen">
+    <h1>MTS 103 CBT EXAM</h1>
+    <p class="subtitle">Engineering Mathematics</p>
+    <p style="font-size:1.2rem; margin:15px 0;">30 Questions • 15 Minutes</p>
+    <input type="text" id="candidateName" placeholder="Enter your Full Name" required autofocus />
+    <button class="btn" id="startBtn">Start Exam</button>
+    <div class="footer">Courtesy: <strong>IBNSALAM INTER-CAMPUS TV (CEO OF THE FUNAAB LENS)</strong></div>
+  </div>
+
+  <div id="quiz-screen" style="display:none;">
+    <div class="timer" id="timer">15:00</div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="question-num" id="qNum"></div>
+    <div class="question" id="questionText"></div>
+    <div class="options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="btn" id="prevBtn">← Previous</button>
+      <button class="btn" id="nextBtn">Next →</button>
+    </div>
+    <div class="footer">Courtesy: <strong>IBNSALAM INTER-CAMPUS TV (CEO OF THE FUNAAB LENS)</strong></div>
+  </div>
+
+  <div id="result">
+    <h1>Exam Completed!</h1>
+    <p style="font-size:1.5rem; margin:20px 0;">Candidate: <strong id="resultName"></strong></p>
+    <div class="score" id="scoreText"></div>
+    <p id="message" style="font-size:1.6rem; margin:25px 0;"></p>
+    <p style="font-size:1.3rem;">Time used: <span id="timeUsed"></span></p>
+    <div class="result-actions">
+      <button class="btn" id="viewCorrBtn">View Corrections</button>
+      <button class="btn" onclick="window.print()">Print Results</button>
+      <button class="btn" id="copyBtn">Copy Results to Clipboard</button>
+    </div>
+    <div id="corrections"></div>
+    <div class="footer">Courtesy: <strong>IBNSALAM INTER-CAMPUS TV (CEO OF THE FUNAAB LENS)</strong></div>
+  </div>
+
+</div>
+
+<script>
+// 30 questions total (original 29 + IBNSALAM as the 30th)
+const questions = [
+  {q: "The distance between the points A(3,4) and B(6,8) is", opts: ["A. 3", "B. 5", "C. 7", "D. 10"], correct: 1},
+  {q: "Which of the following polar points lies on the positive x-axis?", opts: ["A. (4, π/2)", "B. (3, 0)", "C. (5, π)", "D. (6, 3π/2)"], correct: 1},
+  {q: "The polar coordinates equivalent to (−4, π/3) with positive radius are", opts: ["A. (4, π/3)", "B. (4, 4π/3)", "C. (4, −π/3)", "D. (−4, 4π/3)"], correct: 1},
+  {q: "Which of the following pairs of polar coordinates represent the same point?", opts: ["A. (3, π/6) and (3, 7π/6)", "B. (5, π/4) and (−5, 5π/4)", "C. (4, π/3) and (4, 2π/3)", "D. (6, 0) and (6, π)"], correct: 1},
+  {q: "A point has equal x and y coordinates with the same sign. The point must lie on", opts: ["A. x-axis", "B. y-axis", "C. line y = x", "D. line y = −x"], correct: 2},
+  {q: "If a point has equal x and y coordinates with opposite signs, it lies on", opts: ["A. x-axis", "B. line y = −x", "C. line y = x", "D. y-axis"], correct: 1},
+  {q: "The six points A, B, C, D, E, F are equally spaced on a circle of radius 2 centered at the origin. If A is at (2, 0), the polar coordinates of C are", opts: ["A. (2, π/6)", "B. (2, π/3)", "C. (2, 2π/3)", "D. (2, 4π/3)"], correct: 2},
+  {q: "The midpoint of the diagonal joining the points A(2,4) and B(6,8) is", opts: ["A. (4,6)", "B. (3,5)", "C. (5,7)", "D. (6,6)"], correct: 0},
+  {q: "Find the point of intersection of the lines x + y = 5 and x − y = 1", opts: ["A. (1,4)", "B. (3,2)", "C. (2,3)", "D. (4,1)"], correct: 1},
+  {q: "The centre of the circle x² + y² − 4x + 6y + 4 = 0 is", opts: ["A. (2, −3)", "B. (−2, 3)", "C. (4, −6)", "D. (0, 0)"], correct: 0},
+  {q: "The radius of the circle x² + y² − 4x + 6y + 4 = 0 is", opts: ["A. 3", "B. 4", "C. 5", "D. 6"], correct: 0},
+  {q: "The number of points of intersection between the circle x² + y² = 25 and the line y = 3 is", opts: ["A. 0", "B. 1", "C. 2", "D. Infinite"], correct: 2},
+  {q: "The equation x² + y² = 9 represents a", opts: ["A. Circle", "B. Straight line", "C. Parabola", "D. Ellipse"], correct: 0},
+  {q: "The circle x² + y² = 16 intersects the locus y = x at how many points?", opts: ["A. 0", "B. 1", "C. 2", "D. 4"], correct: 2},
+  {q: "Two circles intersect at right angles if", opts: ["A. their radii are equal", "B. distance between centers equals sum of radii", "C. sum of squares of radii equals square of distance between centers", "D. difference of radii equals distance between centers"], correct: 2},
+  {q: "The length of the tangent from a point P(x₁, y₁) to the circle x² + y² + 2gx + 2fy + c = 0 is given by", opts: ["A. √(x₁² + y₁²)", "B. x₁² + y₁²", "C. √(x₁² + y₁² + 2gx₁ + 2fy₁ + c)", "D. g² + f²"], correct: 2},
+  {q: "The line x cosθ + y sinθ = p cuts the circle x² + y² = a² in the same two points for all θ. This statement is", opts: ["A. False", "B. True", "C. Conditionally true", "D. Indeterminate"], correct: 0},
+  {q: "The equation of a circle with center (a, b) and radius r is", opts: ["A. x² + y² = r²", "B. (x − a)² + (y − b)² = r²", "C. (x + a)² + (y + b)² = r²", "D. x² + y² + 2ax + 2by = 0"], correct: 1},
+  {q: "If two circles touch externally, the distance between their centers is", opts: ["A. difference of radii", "B. square of radii", "C. sum of radii", "D. product of radii"], correct: 2},
+  {q: "The equation y² = 4ax represents a", opts: ["A. Circle", "B. Parabola", "C. Ellipse", "D. Hyperbola"], correct: 1},
+  {q: "The locus y = 3 represents a", opts: ["A. Circle", "B. Horizontal line", "C. Vertical line", "D. Parabola"], correct: 1},
+  {q: "The polar angle corresponding to the point (−3, −4) lies in which quadrant?", opts: ["A. I", "B. II", "C. III", "D. IV"], correct: 2},
+  {q: "The distance between the centers of the circles x² + y² = 9 and (x − 4)² + y² = 16 is", opts: ["A. 3", "B. 4", "C. 5", "D. 7"], correct: 1},
+  {q: "If the discriminant of the quadratic obtained when solving a line and a circle is zero, the line is a", opts: ["A. Chord", "B. Secant", "C. Tangent", "D. Diameter"], correct: 2},
+  {q: "The equation of the x-axis is", opts: ["A. x = 0", "B. y = 0", "C. x + y = 0", "D. y = x"], correct: 1},
+  {q: "The equation x² + y² = 289 represents a circle of radius", opts: ["A. 17", "B. 19", "C. 289", "D. 144.5"], correct: 0},
+  {q: "The line joining the centers of two intersecting circles is", opts: ["A. parallel to their common chord", "B. perpendicular to their common chord", "C. equal to their radii", "D. tangent to both circles"], correct: 1},
+  {q: "The equation of a circle touching both axes with center in the first quadrant is", opts: ["A. x² + y² = r²", "B. (x − r)² + (y − r)² = r²", "C. (x + r)² + (y + r)² = r²", "D. x² + y² + 2r = 0"], correct: 1},
+  {q: "If the tangents from a point to a circle are equal, the point lies", opts: ["A. inside the circle", "B. on the circle", "C. outside the circle", "D. at the center"], correct: 2},
+  {q: "IBNSALAM is from;", opts: ["a) COLPHYS (100L)", "b) COLAMRURD (400L)", "c) COLPHYS (300L)", "d) COLBIOS (200L)"], correct: 2}
+];
+
+// Shuffle every time the exam starts
+questions.sort(() => Math.random() - 0.5);
+
+let userAnswers = new Array(questions.length).fill(-1);
+let current = 0;
+let timeLeft = 15 * 60; // 15 minutes
+let timerId;
+let candidate = "";
+
+const startScreen = document.getElementById("start-screen");
+const quizScreen = document.getElementById("quiz-screen");
+const resultScreen = document.getElementById("result");
+const correctionsDiv = document.getElementById("corrections");
+const viewCorrBtn = document.getElementById("viewCorrBtn");
+const timerEl = document.getElementById("timer");
+const progressFill = document.getElementById("progressFill");
+const qNum = document.getElementById("qNum");
+const questionText = document.getElementById("questionText");
+const optionsDiv = document.getElementById("options");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+document.getElementById("startBtn").onclick = () => {
+  candidate = document.getElementById("candidateName").value.trim();
+  if (!candidate) {
+    alert("Please enter your full name to start the exam!");
+    return;
+  }
+  // Re-shuffle on every start
+  questions.sort(() => Math.random() - 0.5);
+  userAnswers = new Array(questions.length).fill(-1);
+  current = 0;
+
+  startScreen.style.display = "none";
+  quizScreen.style.display = "block";
+  startTimer();
+  loadQuestion();
+};
+
+function startTimer() {
+  timerId = setInterval(() => {
+    timeLeft--;
+    const min = Math.floor(timeLeft / 60);
+    const sec = timeLeft % 60;
+    timerEl.textContent = `${min}:${sec < 10 ? "0" : ""}${sec}`;
+
+    timerEl.classList.remove("yellow", "red");
+    if (timeLeft <= 120) timerEl.classList.add("red");
+    else if (timeLeft <= 300) timerEl.classList.add("yellow");
+
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function loadQuestion() {
+  const q = questions[current];
+  qNum.textContent = `Question ${current + 1} of ${questions.length}`;
+  questionText.innerHTML = q.q;
+  optionsDiv.innerHTML = "";
+
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement("div");
+    div.className = "option";
+    div.innerHTML = opt;
+    if (userAnswers[current] === i) div.classList.add("selected");
+    div.onclick = () => {
+      userAnswers[current] = i;
+      optionsDiv.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      div.classList.add("selected");
+    };
+    optionsDiv.appendChild(div);
+  });
+
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === questions.length - 1 ? "Submit Exam" : "Next →";
+
+  const progress = ((current + 1) / questions.length) * 100;
+  progressFill.style.width = progress + "%";
+
+  if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
+    MathJax.typesetPromise([questionText, optionsDiv]).catch(() => {});
+  }
+}
+
+prevBtn.onclick = () => { if (current > 0) { current--; loadQuestion(); } };
+
+nextBtn.onclick = () => {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    const unanswered = userAnswers.filter(a => a === -1).length;
+    if (unanswered > 0 && !confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+    submitExam();
+  }
+};
+
+function submitExam() {
+  clearInterval(timerId);
+  quizScreen.style.display = "none";
+  resultScreen.style.display = "block";
+
+  let score = 0;
+  userAnswers.forEach((ans, i) => { if (ans === questions[i].correct) score++; });
+
+  const percent = Math.round((score / questions.length) * 100);
+  const msg = percent >= 70 ? "Outstanding Performance! 🌟" :
+              percent >= 50 ? "Good Job! Keep Practicing 👍" :
+              "More Effort Needed 💪 You Can Do Better!";
+
+  document.getElementById("resultName").textContent = candidate;
+  document.getElementById("scoreText").textContent = `${score} / ${questions.length} (${percent}%)`;
+  document.getElementById("scoreText").className = "score " + (percent >= 70 ? "good" : percent >= 50 ? "average" : "poor");
+  document.getElementById("message").textContent = msg;
+
+  const usedMin = Math.floor((900 - timeLeft) / 60);
+  const usedSec = (900 - timeLeft) % 60;
+  document.getElementById("timeUsed").textContent = `${usedMin} min ${usedSec} sec`;
+
+  document.getElementById("copyBtn").onclick = () => {
+    const text = `MTS 103 ENGINEERING MATHEMATICS CBT RESULT\n\nCandidate: ${candidate}\nScore: ${score}/30 (${percent}%)\nTime Used: ${usedMin} min ${usedSec} sec\n\n${msg}\n\nCourtesy: IBNSALAM INTER-CAMPUS TV (CEO OF THE FUNAAB LENS)`;
+    navigator.clipboard.writeText(text).then(() => alert("Results copied to clipboard!"));
+  };
+
+  viewCorrBtn.onclick = () => {
+    if (correctionsDiv.style.display === "block") {
+      correctionsDiv.style.display = "none";
+      viewCorrBtn.textContent = "View Corrections";
+    } else {
+      correctionsDiv.style.display = "block";
+      viewCorrBtn.textContent = "Hide Corrections";
+      showCorrections();
+    }
+  };
+}
+
+function showCorrections() {
+  correctionsDiv.innerHTML = "<h2 style='text-align:center; color:#1e3c72; margin-bottom:20px;'>Detailed Corrections</h2>";
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "corr-question";
+    div.innerHTML = `<strong>Question ${i + 1}:</strong> ${q.q}`;
+    
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "options";
+    q.opts.forEach((opt, j) => {
+      const optDiv = document.createElement("div");
+      optDiv.className = "option corr-option";
+      optDiv.innerHTML = opt;
+      if (j === q.correct) optDiv.classList.add("correct");
+      if (userAnswers[i] === j && j !== q.correct) optDiv.classList.add("wrong");
+      if (userAnswers[i] === -1) optDiv.classList.add("unanswered");
+      optsDiv.appendChild(optDiv);
+    });
+
+    const status = userAnswers[i] === q.correct ? "<span style='color:#27ae60;font-weight:bold;'>Correct! ✅</span>" :
+                   userAnswers[i] === -1 ? "<span style='color:#7f8c8d;'>Unanswered</span>" :
+                   `<span style='color:#e74c3c;font-weight:bold;'>Incorrect ❌</span> (Correct: ${q.opts[q.correct]})`;
+    div.innerHTML += `<p style='margin-top:12px;'>${status}</p>`;
+    div.appendChild(optsDiv);
+    correctionsDiv.appendChild(div);
+  });
+  if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
+    MathJax.typesetPromise([correctionsDiv]).catch(() => {});
+  }
+}
+</script>
+</body>
+  </html>
